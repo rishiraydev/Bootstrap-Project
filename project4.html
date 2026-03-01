@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 24: Blog Website | Bootstrap Bonus Project</title>
+    
+    <!-- Bootstrap 5 CSS - Main styling framework for responsive design -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons - Icon library for visual elements -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Google Fonts - Typography for better readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS for blog styling -->
+    <style>
+        /* ========== CSS VARIABLES FOR THEME CONSISTENCY ========== */
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --dark-color: #212529;
+            --light-color: #f8f9fa;
+            --body-font: 'Inter', sans-serif;
+            --heading-font: 'Playfair Display', serif;
+        }
+
+        /* ========== BASE STYLES ========== */
+        body {
+            font-family: var(--body-font);
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* ========== TYPOGRAPHY ========== */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--heading-font);
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        /* ========== NAVIGATION BAR STYLES ========== */
+        .navbar {
+            background-color: #fff !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-family: var(--heading-font);
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar-brand i {
+            color: var(--primary-color);
+            margin-right: 5px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--dark-color) !important;
+            margin: 0 10px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary-color) !important;
+        }
+
+        /* ========== HERO SECTION STYLES ========== */
+        .blog-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-repeat: no-repeat;
+            background-position: bottom;
+            background-size: cover;
+            opacity: 0.3;
+        }
+
+        .blog-hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: white;
+            position: relative;
+        }
+
+        .blog-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* ========== FEATURED POST SECTION ========== */
+        .featured-post {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 50px;
+            transition: transform 0.3s ease;
+        }
+
+        .featured-post:hover {
+            transform: translateY(-5px);
+        }
+
+        .featured-post-image {
+            height: 400px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .featured-post-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.7));
+        }
+
+        .featured-post-content {
+            padding: 40px;
+        }
+
+        .featured-post-category {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .featured-post-title {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        .featured-post-title a {
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .featured-post-title a:hover {
+            color: var(--primary-color);
+        }
+
+        .featured-post-meta {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            font-size: 0.95rem;
+        }
+
+        .featured-post-meta i {
+            margin-right: 5px;
+        }
+
+        .featured-post-meta span {
+            margin-right: 20px;
+        }
+
+        .featured-post-excerpt {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        /* ========== BLOG POST CARDS ========== */
+        .blog-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            height: 100%;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .blog-card-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .blog-card-category {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            z-index: 1;
+        }
+
+        .blog-card-content {
+            padding: 25px;
+        }
+
+        .blog-card-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .blog-card-title a {
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .blog-card-title a:hover {
+            color: var(--primary-color);
+        }
+
+        .blog-card-meta {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .blog-card-meta i {
+            margin-right: 5px;
+        }
+
+        .blog-card-meta span {
+            margin-right: 15px;
+        }
+
+        .blog-card-excerpt {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .blog-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .blog-card-author {
+            display: flex;
+            align-items: center;
+        }
+
+        .author-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .author-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--dark-color);
+            text-decoration: none;
+        }
+
+        .author-name:hover {
+            color: var(--primary-color);
+        }
+
+        .read-more {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .read-more:hover {
+            color: var(--dark-color);
+            transform: translateX(5px);
+        }
+
+        .read-more i {
+            font-size: 0.8rem;
+            margin-left: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .read-more:hover i {
+            transform: translateX(5px);
+        }
+
+        /* ========== SIDEBAR WIDGETS ========== */
+        .sidebar-widget {
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .widget-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            position: relative;
+        }
+
+        .widget-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: var(--primary-color);
+        }
+
+        /* Search Widget */
+        .search-form {
+            position: relative;
+        }
+
+        .search-form input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .search-form input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .search-form button {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        /* Categories Widget */
+        .category-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-item:last-child {
+            border-bottom: none;
+        }
+
+        .category-item a {
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .category-item a:hover {
+            color: var(--primary-color);
+            padding-left: 5px;
+        }
+
+        .category-count {
+            background: #f0f0f0;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+
+        /* Recent Posts Widget */
+        .recent-post {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .recent-post:last-child {
+            border-bottom: none;
+        }
+
+        .recent-post-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            background-size: cover;
+            background-position: center;
+            margin-right: 15px;
+        }
+
+        .recent-post-content {
+            flex: 1;
+        }
+
+        .recent-post-title {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .recent-post-title a {
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .recent-post-title a:hover {
+            color: var(--primary-color);
+        }
+
+        .recent-post-date {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+        }
+
+        .recent-post-date i {
+            margin-right: 5px;
+        }
+
+        /* Tags Widget */
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #f0f0f0;
+            color: var(--dark-color);
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Newsletter Widget */
+        .newsletter-form input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .newsletter-form button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-form button:hover {
+            background: var(--dark-color);
+            transform: translateY(-2px);
+        }
+
+        /* ========== PAGINATION STYLES ========== */
+        .pagination-container {
+            margin: 40px 0;
+        }
+
+        .pagination {
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .page-item .page-link {
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            color: var(--dark-color);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .page-item .page-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(13, 110, 253, 0.2);
+        }
+
+        .page-item.active .page-link {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 5px 10px rgba(13, 110, 253, 0.2);
+        }
+
+        .page-item.disabled .page-link {
+            background: #f0f0f0;
+            color: var(--secondary-color);
+            pointer-events: none;
+        }
+
+        /* ========== FOOTER STYLES ========== */
+        .blog-footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 60px 0 20px;
+            margin-top: 50px;
+        }
+
+        .footer-about h5 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .footer-about p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .footer-links i {
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* ========== RESPONSIVE STYLES ========== */
+        @media (max-width: 992px) {
+            .blog-hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .featured-post-image {
+                height: 300px;
+            }
+            
+            .featured-post-content {
+                padding: 25px;
+            }
+            
+            .featured-post-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .blog-hero {
+                padding: 60px 0;
+            }
+            
+            .blog-hero h1 {
+                font-size: 2rem;
+            }
+            
+            .featured-post-image {
+                height: 250px;
+            }
+            
+            .featured-post-content {
+                padding: 20px;
+            }
+            
+            .featured-post-title {
+                font-size: 1.5rem;
+            }
+            
+            .sidebar {
+                margin-top: 40px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .blog-hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .blog-hero p {
+                font-size: 1rem;
+            }
+            
+            .featured-post-meta {
+                flex-wrap: wrap;
+            }
+            
+            .blog-card-meta {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== NAVIGATION BAR ========== -->
+    <!-- Responsive navbar with blog branding -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <!-- Blog logo/brand -->
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-pencil-square"></i> BlogSpace
+            </a>
+            
+            <!-- Mobile toggle button -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- Navigation links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#technology">Technology</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#lifestyle">Lifestyle</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#travel">Travel</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#food">Food</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                
+                <!-- Search icon for desktop -->
+                <a href="#" class="btn btn-link text-dark ms-3">
+                    <i class="bi bi-search"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== HERO SECTION ========== -->
+    <!-- Blog header with title and description -->
+    <section class="blog-hero text-center">
+        <div class="container">
+            <h1>Welcome to BlogSpace</h1>
+            <p class="lead">Discover stories, ideas, and knowledge from expert writers around the world</p>
+        </div>
+    </section>
+
+    <!-- ========== MAIN CONTENT AREA ========== -->
+    <div class="container">
+        
+        <!-- ========== FEATURED POST ========== -->
+        <!-- Highlighted main post at top of page -->
+        <div class="featured-post">
+            <div class="row g-0">
+                <!-- Featured post image column -->
+                <div class="col-lg-6">
+                    <div class="featured-post-image" style="background-image: url('https://via.placeholder.com/800x600/0d6efd/ffffff?text=Featured+Post');"></div>
+                </div>
+                
+                <!-- Featured post content column -->
+                <div class="col-lg-6">
+                    <div class="featured-post-content">
+                        <span class="featured-post-category">Technology</span>
+                        <h2 class="featured-post-title">
+                            <a href="#">The Future of Artificial Intelligence: Trends to Watch in 2024</a>
+                        </h2>
+                        
+                        <!-- Post metadata -->
+                        <div class="featured-post-meta">
+                            <span><i class="bi bi-person"></i> By John Doe</span>
+                            <span><i class="bi bi-calendar"></i> March 15, 2024</span>
+                            <span><i class="bi bi-clock"></i> 5 min read</span>
+                        </div>
+                        
+                        <!-- Post excerpt -->
+                        <p class="featured-post-excerpt">
+                            Artificial intelligence is evolving at an unprecedented pace. From generative AI to autonomous systems, discover the key trends that will shape the future of technology and how they'll impact our daily lives.
+                        </p>
+                        
+                        <!-- Read more button -->
+                        <a href="#" class="btn btn-primary">
+                            Read Full Article <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== BLOG POSTS GRID + SIDEBAR ========== -->
+        <div class="row">
+            
+            <!-- ========== MAIN CONTENT - BLOG POSTS ========== -->
+            <!-- Left column with blog post cards (8 columns wide on desktop) -->
+            <div class="col-lg-8">
+                
+                <!-- Section title -->
+                <h3 class="mb-4">Latest Articles</h3>
+                
+                <!-- Blog posts grid - 2 columns on desktop -->
+                <div class="row g-4">
+                    
+                    <!-- Blog Post Card 1 -->
+                    <div class="col-md-6">
+                        <div class="blog-card">
+                            <!-- Post image with category badge -->
+                            <div class="blog-card-image" style="background-image: url('https://via.placeholder.com/400x300/0d6efd/ffffff?text=Tech+Post');">
+                                <span class="blog-card-category">Technology</span>
+                            </div>
+                            
+                            <!-- Post content -->
+                            <div class="blog-card-content">
+                                <h4 class="blog-card-title">
+                                    <a href="#">10 Essential VS Code Extensions for Web Developers</a>
+                                </h4>
+                                
+                                <!-- Post metadata -->
+                                <div class="blog-card-meta">
+                                    <span><i class="bi bi-calendar"></i> Mar 14, 2024</span>
+                                    <span><i class="bi bi-chat"></i> 8 comments</span>
+                                </div>
+                                
+                                <!-- Post excerpt -->
+                                <p class="blog-card-excerpt">
+                                    Boost your productivity with these must-have VS Code extensions that every web developer should install today.
+                                </p>
+                                
+                                <!-- Card footer with author and read more -->
+                                <div class="blog-card-footer">
+                                    <div class="blog-card-author">
+                                        <img src="https://via.placeholder.com/35x35" alt="Author" class="author-avatar">
+                                        <a href="#" class="author-name">Sarah Chen</a>
+                                    </div>
+                                    <a href="#" class="read-more">
+                                        Read <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Post Card 2 -->
+                    <div class="col-md-6">
+                        <div class="blog-card">
+                            <div class="blog-card-image" style="background-image: url('https://via.placeholder.com/400x300/198754/ffffff?text=Lifestyle');">
+                                <span class="blog-card-category">Lifestyle</span>
+                            </div>
+                            <div class="blog-card-content">
+                                <h4 class="blog-card-title">
+                                    <a href="#">Minimalist Living: How to Declutter Your Life in 30 Days</a>
+                                </h4>
+                                <div class="blog-card-meta">
+                                    <span><i class="bi bi-calendar"></i> Mar 13, 2024</span>
+                                    <span><i class="bi bi-chat"></i> 12 comments</span>
+                                </div>
+                                <p class="blog-card-excerpt">
+                                    Discover practical tips and strategies to embrace minimalism and create a more peaceful, organized living space.
+                                </p>
+                                <div class="blog-card-footer">
+                                    <div class="blog-card-author">
+                                        <img src="https://via.placeholder.com/35x35" alt="Author" class="author-avatar">
+                                        <a href="#" class="author-name">Mike Johnson</a>
+                                    </div>
+                                    <a href="#" class="read-more">
+                                        Read <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Post Card 3 -->
+                    <div class="col-md-6">
+                        <div class="blog-card">
+                            <div class="blog-card-image" style="background-image: url('https://via.placeholder.com/400x300/dc3545/ffffff?text=Travel');">
+                                <span class="blog-card-category">Travel</span>
+                            </div>
+                            <div class="blog-card-content">
+                                <h4 class="blog-card-title">
+                                    <a href="#">Hidden Gems: 5 Underrated European Cities to Visit</a>
+                                </h4>
+                                <div class="blog-card-meta">
+                                    <span><i class="bi bi-calendar"></i> Mar 12, 2024</span>
+                                    <span><i class="bi bi-chat"></i> 15 comments</span>
+                                </div>
+                                <p class="blog-card-excerpt">
+                                    Skip the crowded tourist spots and explore these charming European cities that offer authentic experiences.
+                                </p>
+                                <div class="blog-card-footer">
+                                    <div class="blog-card-author">
+                                        <img src="https://via.placeholder.com/35x35" alt="Author" class="author-avatar">
+                                        <a href="#" class="author-name">Emma Wilson</a>
+                                    </div>
+                                    <a href="#" class="read-more">
+                                        Read <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Post Card 4 -->
+                    <div class="col-md-6">
+                        <div class="blog-card">
+                            <div class="blog-card-image" style="background-image: url('https://via.placeholder.com/400x300/ffc107/000000?text=Food');">
+                                <span class="blog-card-category">Food</span>
+                            </div>
+                            <div class="blog-card-content">
+                                <h4 class="blog-card-title">
+                                    <a href="#">Healthy Meal Prep: 7 Recipes Under 30 Minutes</a>
+                                </h4>
+                                <div class="blog-card-meta">
+                                    <span><i class="bi bi-calendar"></i> Mar 11, 2024</span>
+                                    <span><i class="bi bi-chat"></i> 9 comments</span>
+                                </div>
+                                <p class="blog-card-excerpt">
+                                    Save time and eat healthy with these quick and delicious meal prep recipes perfect for busy weekdays.
+                                </p>
+                                <div class="blog-card-footer">
+                                    <div class="blog-card-author">
+                                        <img src="https://via.placeholder.com/35x35" alt="Author" class="author-avatar">
+                                        <a href="#" class="author-name">Lisa Brown</a>
+                                    </div>
+                                    <a href="#" class="read-more">
+                                        Read <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Post Card 5 -->
+                    <div class="col-md-6">
+                        <div class="blog-card">
+                            <div class="blog-card-image" style="background-image: url('https://via.placeholder.com/400x300/0d6efd/ffffff?text=Tech');">
+                                <span class="blog-card-category">Technology</span>
+                            </div>
+                            <div class="blog-card-content">
+                                <h4 class="blog-card-title">
+                                    <a href="#">Understanding Blockchain: A Beginner's Guide</a>
+                                </h4>
+                                <div class="blog-card-meta">
+                                    <span><i class="bi bi-calendar"></i> Mar 10, 2024</span>
+                                    <span><i class="bi bi-chat"></i> 6 comments</span>
+                                </div>
+                                <p class="blog-card-excerpt">
+                                    Demystify blockchain technology and learn how it's revolutionizing industries beyond cryptocurrency.
+                                </p>
+                                <div class="blog-card-footer">
+                                    <div class="blog-card-author">
+                                        <img src="https://via.placeholder.com/35x35" alt="Author" class="author-avatar">
+                                        <a href="#" class="author-name">Alex Turner</a>
+                                    </div>
+                                    <a href="#" class="read-more">
+                                        Read <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Post Card 6 -->
+                    <div class="col-md-6">
+                        <div class="blog-card">
+                            <div class="blog-card-image" style="background-image: url('https://via.placeholder.com/400x300/198754/ffffff?text=Wellness');">
+                                <span class="blog-card-category">Wellness</span>
+                            </div>
+                            <div class="blog-card-content">
+                                <h4 class="blog-card-title">
+                                    <a href="#">Morning Routines of Successful People</a>
+                                </h4>
+                                <div class="blog-card-meta">
+                                    <span><i class="bi bi-calendar"></i> Mar 9, 2024</span>
+                                    <span><i class="bi bi-chat"></i> 11 comments</span>
+                                </div>
+                                <p class="blog-card-excerpt">
+                                    Learn how top performers start their day and discover habits that can boost your productivity and wellbeing.
+                                </p>
+                                <div class="blog-card-footer">
+                                    <div class="blog-card-author">
+                                        <img src="https://via.placeholder.com/35x35" alt="Author" class="author-avatar">
+                                        <a href="#" class="author-name">David Kim</a>
+                                    </div>
+                                    <a href="#" class="read-more">
+                                        Read <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== PAGINATION SECTION ========== -->
+                <!-- Bootstrap pagination component -->
+                <div class="pagination-container">
+                    <nav aria-label="Blog pagination">
+                        <ul class="pagination">
+                            <!-- Previous page button (disabled) -->
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            
+                            <!-- Page 1 (active) -->
+                            <li class="page-item active" aria-current="page">
+                                <a class="page-link" href="#">1</a>
+                            </li>
+                            
+                            <!-- Page 2 -->
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            
+                            <!-- Page 3 -->
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            
+                            <!-- Page 4 -->
+                            <li class="page-item"><a class="page-link" href="#">4</a></li>
+                            
+                            <!-- Page 5 -->
+                            <li class="page-item"><a class="page-link" href="#">5</a></li>
+                            
+                            <!-- Ellipsis for more pages -->
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#">...</a>
+                            </li>
+                            
+                            <!-- Last page -->
+                            <li class="page-item"><a class="page-link" href="#">10</a></li>
+                            
+                            <!-- Next page button -->
+                            <li class="page-item">
+                                <a class="page-link" href="#">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- ========== SIDEBAR WIDGETS ========== -->
+            <!-- Right column with various widgets (4 columns wide on desktop) -->
+            <div class="col-lg-4">
+                
+                <!-- ===== SEARCH WIDGET ===== -->
+                <div class="sidebar-widget">
+                    <h5 class="widget-title">Search</h5>
+                    <form class="search-form">
+                        <input type="text" placeholder="Search articles...">
+                        <button type="submit"><i class="bi bi-search"></i></button>
+                    </form>
+                </div>
+
+                <!-- ===== ABOUT AUTHOR WIDGET ===== -->
+                <div class="sidebar-widget text-center">
+                    <h5 class="widget-title">About the Editor</h5>
+                    <img src="https://via.placeholder.com/150x150" alt="Editor" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                    <h6>John Doe</h6>
+                    <p class="text-muted small">Senior tech writer with 10+ years of experience covering technology, lifestyle, and digital culture.</p>
+                    <div class="social-links justify-content-center">
+                        <a href="#"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#"><i class="bi bi-linkedin"></i></a>
+                        <a href="#"><i class="bi bi-github"></i></a>
+                    </div>
+                </div>
+
+                <!-- ===== CATEGORIES WIDGET ===== -->
+                <div class="sidebar-widget">
+                    <h5 class="widget-title">Categories</h5>
+                    <ul class="category-list">
+                        <li class="category-item">
+                            <a href="#"><i class="bi bi-laptop me-2"></i>Technology</a>
+                            <span class="category-count">24</span>
+                        </li>
+                        <li class="category-item">
+                            <a href="#"><i class="bi bi-heart me-2"></i>Lifestyle</a>
+                            <span class="category-count">18</span>
+                        </li>
+                        <li class="category-item">
+                            <a href="#"><i class="bi bi-airplane me-2"></i>Travel</a>
+                            <span class="category-count">15</span>
+                        </li>
+                        <li class="category-item">
+                            <a href="#"><i class="bi bi-cup-hot me-2"></i>Food</a>
+                            <span class="category-count">12</span>
+                        </li>
+                        <li class="category-item">
+                            <a href="#"><i class="bi bi-graph-up me-2"></i>Business</a>
+                            <span class="category-count">9</span>
+                        </li>
+                        <li class="category-item">
+                            <a href="#"><i class="bi bi-book me-2"></i>Education</a>
+                            <span class="category-count">7</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ===== RECENT POSTS WIDGET ===== -->
+                <div class="sidebar-widget">
+                    <h5 class="widget-title">Recent Posts</h5>
+                    
+                    <!-- Recent post 1 -->
+                    <div class="recent-post">
+                        <div class="recent-post-image" style="background-image: url('https://via.placeholder.com/70x70/0d6efd/ffffff?text=AI');"></div>
+                        <div class="recent-post-content">
+                            <h6 class="recent-post-title">
+                                <a href="#">The Future of Artificial Intelligence</a>
+                            </h6>
+                            <div class="recent-post-date">
+                                <i class="bi bi-calendar3"></i> March 15, 2024
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent post 2 -->
+                    <div class="recent-post">
+                        <div class="recent-post-image" style="background-image: url('https://via.placeholder.com/70x70/198754/ffffff?text=Travel');"></div>
+                        <div class="recent-post-content">
+                            <h6 class="recent-post-title">
+                                <a href="#">Hidden Gems in Europe</a>
+                            </h6>
+                            <div class="recent-post-date">
+                                <i class="bi bi-calendar3"></i> March 14, 2024
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent post 3 -->
+                    <div class="recent-post">
+                        <div class="recent-post-image" style="background-image: url('https://via.placeholder.com/70x70/dc3545/ffffff?text=Food');"></div>
+                        <div class="recent-post-content">
+                            <h6 class="recent-post-title">
+                                <a href="#">Healthy Meal Prep Ideas</a>
+                            </h6>
+                            <div class="recent-post-date">
+                                <i class="bi bi-calendar3"></i> March 13, 2024
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent post 4 -->
+                    <div class="recent-post">
+                        <div class="recent-post-image" style="background-image: url('https://via.placeholder.com/70x70/ffc107/000000?text=Wellness');"></div>
+                        <div class="recent-post-content">
+                            <h6 class="recent-post-title">
+                                <a href="#">Morning Routines of CEOs</a>
+                            </h6>
+                            <div class="recent-post-date">
+                                <i class="bi bi-calendar3"></i> March 12, 2024
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAGS WIDGET ===== -->
+                <div class="sidebar-widget">
+                    <h5 class="widget-title">Popular Tags</h5>
+                    <div class="tag-cloud">
+                        <a href="#" class="tag">Technology</a>
+                        <a href="#" class="tag">AI</a>
+                        <a href="#" class="tag">Web Dev</a>
+                        <a href="#" class="tag">Travel</a>
+                        <a href="#" class="tag">Food</a>
+                        <a href="#" class="tag">Lifestyle</a>
+                        <a href="#" class="tag">Health</a>
+                        <a href="#" class="tag">Business</a>
+                        <a href="#" class="tag">Marketing</a>
+                        <a href="#" class="tag">Design</a>
+                        <a href="#" class="tag">Photography</a>
+                        <a href="#" class="tag">Books</a>
+                    </div>
+                </div>
+
+                <!-- ===== NEWSLETTER WIDGET ===== -->
+                <div class="sidebar-widget">
+                    <h5 class="widget-title">Newsletter</h5>
+                    <p class="text-muted small">Subscribe to get weekly updates and exclusive content.</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email address">
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+
+                <!-- ===== ADVERTISEMENT WIDGET ===== -->
+                <div class="sidebar-widget text-center">
+                    <h5 class="widget-title">Advertisement</h5>
+                    <a href="#">
+                        <img src="https://via.placeholder.com/300x250/0d6efd/ffffff?text=Ad+Space" alt="Advertisement" class="img-fluid rounded">
+                    </a>
+                    <p class="text-muted small mt-2">Your ad could be here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== FOOTER SECTION ========== -->
+    <footer class="blog-footer">
+        <div class="container">
+            <div class="row g-4">
+                
+                <!-- Footer About Column -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-about">
+                        <h5><i class="bi bi-pencil-square"></i> BlogSpace</h5>
+                        <p>A community of writers and readers passionate about sharing knowledge, stories, and ideas that inspire and inform.</p>
+                        <div class="social-links">
+                            <a href="#"><i class="bi bi-facebook"></i></a>
+                            <a href="#"><i class="bi bi-twitter-x"></i></a>
+                            <a href="#"><i class="bi bi-linkedin"></i></a>
+                            <a href="#"><i class="bi bi-instagram"></i></a>
+                            <a href="#"><i class="bi bi-youtube"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Footer Quick Links Column -->
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> About Us</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Contact</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Write for Us</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Advertise</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Privacy Policy</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Footer Categories Column -->
+                <div class="col-lg-2 col-md-6">
+                    <h5>Categories</h5>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Technology</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Lifestyle</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Travel</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Food</a></li>
+                        <li><a href="#"><i class="bi bi-chevron-right"></i> Business</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Footer Contact Column -->
+                <div class="col-lg-4 col-md-6">
+                    <h5>Contact Info</h5>
+                    <ul class="footer-links">
+                        <li><i class="bi bi-geo-alt"></i> 123 Blog Street, New York, NY 10001</li>
+                        <li><i class="bi bi-envelope"></i> hello@blogspace.com</li>
+                        <li><i class="bi bi-telephone"></i> +1 (555) 123-4567</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Footer Bottom Bar -->
+            <div class="footer-bottom">
+                <p class="mb-0">&copy; 2024 BlogSpace. All rights reserved. | Designed with <i class="bi bi-heart-fill text-danger"></i> for Bootstrap Blog Project</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== JAVASCRIPT FILES ========== -->
+    <!-- Bootstrap JS bundle with Popper for interactive components -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- ========== CUSTOM JAVASCRIPT ========== -->
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // ===== ACTIVE NAVIGATION LINK =====
+            // Get current page URL and set active class in navigation
+            const currentLocation = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentLocation) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // ===== SMOOTH SCROLLING =====
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+            
+            // ===== NEWSLETTER FORM SUBMISSION =====
+            // Handle newsletter form submission
+            const newsletterForms = document.querySelectorAll('.newsletter-form');
+            
+            newsletterForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const emailInput = this.querySelector('input[type="email"]');
+                    
+                    if (emailInput.value) {
+                        // Show success message
+                        alert('Thank you for subscribing to our newsletter!');
+                        emailInput.value = '';
+                    } else {
+                        // Show error message
+                        alert('Please enter a valid email address.');
+                    }
+                });
+            });
+            
+            // ===== SEARCH FORM SUBMISSION =====
+            // Handle search form submission
+            const searchForms = document.querySelectorAll('.search-form');
+            
+            searchForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const searchInput = this.querySelector('input[type="text"]');
+                    
+                    if (searchInput.value) {
+                        alert('Searching for: ' + searchInput.value);
+                        // In a real application, you would redirect to search results page
+                    } else {
+                        alert('Please enter a search term.');
+                    }
+                });
+            });
+            
+            // ===== BACK TO TOP BUTTON =====
+            // Create back to top button if it doesn't exist
+            if (!document.getElementById('backToTop')) {
+                const backToTop = document.createElement('button');
+                backToTop.id = 'backToTop';
+                backToTop.innerHTML = '<i class="bi bi-arrow-up"></i>';
+                backToTop.style.cssText = `
+                    position: fixed;
+                    bottom: 30px;
+                    right: 30px;
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 50%;
+                    background: var(--primary-color);
+                    color: white;
+                    border: none;
+                    cursor: pointer;
+                    display: none;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1.2rem;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    transition: all 0.3s ease;
+                    z-index: 1000;
+                `;
+                
+                // Hover effect
+                backToTop.addEventListener('mouseover', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 10px 25px rgba(0,0,0,0.3)';
+                });
+                
+                backToTop.addEventListener('mouseout', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)';
+                });
+                
+                // Scroll to top on click
+                backToTop.addEventListener('click', function() {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+                
+                document.body.appendChild(backToTop);
+                
+                // Show/hide based on scroll position
+                window.addEventListener('scroll', function() {
+                    if (window.scrollY > 500) {
+                        backToTop.style.display = 'flex';
+                    } else {
+                        backToTop.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

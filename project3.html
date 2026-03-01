@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 23: Admin Dashboard | Bootstrap Bonus Project</title>
+    
+    <!-- Bootstrap 5 CSS - Main styling framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons - Icon library for UI elements -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Chart.js for Charts - Fixed height implementation -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- DataTables CSS - Advanced table functionality -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    
+    <!-- Custom CSS for dashboard styling -->
+    <style>
+        /* CSS Variables for consistent theming */
+        :root {
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+            --header-height: 70px;
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --dark-color: #212529;
+        }
+
+        /* Base body styles */
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        /* ========== SIDEBAR STYLES ========== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #1e1e2f 0%, #2d2d44 100%);
+            color: #fff;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Collapsed sidebar state */
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        /* Hide text elements when sidebar is collapsed */
+        .sidebar.collapsed .sidebar-link span,
+        .sidebar.collapsed .sidebar-header h4,
+        .sidebar.collapsed .sidebar-divider span {
+            display: none;
+        }
+
+        /* Center icons in collapsed mode */
+        .sidebar.collapsed .sidebar-link i {
+            margin-right: 0;
+            font-size: 1.5rem;
+        }
+
+        /* Center header in collapsed mode */
+        .sidebar.collapsed .sidebar-header {
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        /* Sidebar header styles */
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h4 {
+            margin: 0;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .sidebar-header h4 i {
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        /* Sidebar menu container */
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        /* Sidebar list items */
+        .sidebar-item {
+            list-style: none;
+        }
+
+        /* Sidebar link styles */
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        /* Hover and active states for sidebar links */
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(13, 110, 253, 0.2);
+            color: #fff;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        /* Sidebar icon styles */
+        .sidebar-link i {
+            margin-right: 15px;
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Sidebar text span */
+        .sidebar-link span {
+            flex: 1;
+        }
+
+        /* Badge in sidebar */
+        .sidebar-link .badge {
+            margin-left: 10px;
+        }
+
+        /* Divider between menu sections */
+        .sidebar-divider {
+            padding: 15px 20px 5px;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        /* ========== MAIN CONTENT AREA ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Expanded main content when sidebar collapsed */
+        .main-content.expanded {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* ========== HEADER/NAVBAR STYLES ========== */
+        .dashboard-header {
+            background: #fff;
+            height: var(--header-height);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        /* Sidebar toggle button */
+        .toggle-sidebar {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            padding: 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-sidebar:hover {
+            background: #f8f9fa;
+            color: var(--primary-color);
+        }
+
+        /* Header search box */
+        .header-search {
+            position: relative;
+        }
+
+        .header-search i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+
+        .header-search input {
+            padding-left: 45px;
+            border-radius: 50px;
+            border: 1px solid #e0e0e0;
+            width: 300px;
+        }
+
+        .header-search input:focus {
+            box-shadow: none;
+            border-color: var(--primary-color);
+        }
+
+        /* User avatar in header */
+        .header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        /* ========== STATISTICS CARDS ========== */
+        .stat-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative background element */
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, rgba(13, 110, 253, 0.1) 0%, rgba(13, 110, 253, 0) 100%);
+            border-radius: 50%;
+        }
+
+        /* Card hover effect */
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* Icon container in stat cards */
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            text-align: center;
+            border-radius: 12px;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        /* Color variants for stat icons */
+        .stat-icon.primary {
+            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+            color: #fff;
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, #198754 0%, #157347 100%);
+            color: #fff;
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            color: #fff;
+        }
+
+        .stat-icon.info {
+            background: linear-gradient(135deg, #0dcaf0 0%, #0bb5d9 100%);
+            color: #fff;
+        }
+
+        /* Stat value number */
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        /* Stat label text */
+        .stat-label {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Percentage change indicator */
+        .stat-change {
+            font-size: 0.85rem;
+            padding: 3px 10px;
+            border-radius: 50px;
+            background: #e8f5e9;
+            color: #198754;
+        }
+
+        .stat-change.negative {
+            background: #ffebee;
+            color: #dc3545;
+        }
+
+        /* ========== CHART CARDS - FIXED HEIGHT ========== */
+        .chart-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            height: 100%; /* Take full height of parent */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Chart header with title and actions */
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Chart container - FIXED HEIGHT IMPLEMENTATION */
+        .chart-container {
+            position: relative;
+            height: 300px; /* Fixed height for all charts */
+            width: 100%;
+            flex: 1; /* Take remaining space */
+        }
+
+        /* Canvas element inside chart container */
+        .chart-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important; /* Override Chart.js dynamic height */
+        }
+
+        /* Chart actions dropdown */
+        .chart-actions select {
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+
+        /* ========== ACTIVITY LIST STYLES ========== */
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Activity avatar/icon */
+        .activity-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .activity-avatar i {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        /* Activity details */
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+
+        /* ========== DATA TABLE STYLES ========== */
+        .table-container {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-title {
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .table-actions .btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        /* Status badge styles */
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-badge.success {
+            background: #e8f5e9;
+            color: #198754;
+        }
+
+        .status-badge.warning {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .status-badge.danger {
+            background: #ffebee;
+            color: #dc3545;
+        }
+
+        .status-badge.info {
+            background: #e3f2fd;
+            color: #0d6efd;
+        }
+
+        /* Action buttons in table */
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 2px;
+            border-radius: 5px;
+            color: var(--secondary-color);
+        }
+
+        .action-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .action-btn.edit:hover {
+            color: var(--primary-color);
+        }
+
+        .action-btn.delete:hover {
+            color: var(--danger-color);
+        }
+
+        /* ========== QUICK ACTION CARDS ========== */
+        .quick-action-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            display: block;
+        }
+
+        .quick-action-card:hover {
+            background: var(--primary-color);
+            color: #fff;
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+        }
+
+        .quick-action-card:hover i {
+            color: #fff;
+        }
+
+        .quick-action-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .quick-action-card span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ========== RESPONSIVE STYLES ========== */
+        @media (max-width: 768px) {
+            /* Hide sidebar by default on mobile */
+            .sidebar {
+                left: calc(-1 * var(--sidebar-width));
+            }
+
+            /* Show sidebar when mobile class added */
+            .sidebar.mobile-show {
+                left: 0;
+            }
+
+            /* Main content takes full width on mobile */
+            .main-content {
+                margin-left: 0;
+            }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+
+            /* Smaller search box on mobile */
+            .header-search input {
+                width: 200px;
+            }
+
+            /* Adjust chart height for mobile */
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== SIDEBAR NAVIGATION ========== -->
+    <!-- Fixed sidebar with navigation menu -->
+    <div class="sidebar" id="sidebar">
+        <!-- Sidebar header with logo/brand -->
+        <div class="sidebar-header">
+            <h4><i class="bi bi-grid-fill"></i> <span>AdminPanel</span></h4>
+        </div>
+        
+        <!-- Sidebar menu items -->
+        <div class="sidebar-menu">
+            <!-- Main section divider -->
+            <div class="sidebar-divider">
+                <span>MAIN</span>
+            </div>
+            
+            <!-- Dashboard menu item - Active state -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link active">
+                    <i class="bi bi-house-door-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            
+            <!-- Analytics menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+            
+            <!-- Messages menu item with notification badge -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-envelope-fill"></i>
+                    <span>Messages</span>
+                    <span class="badge bg-danger rounded-pill">3</span>
+                </a>
+            </div>
+
+            <!-- Management section divider -->
+            <div class="sidebar-divider">
+                <span>MANAGEMENT</span>
+            </div>
+            
+            <!-- Users menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Users</span>
+                    <span class="badge bg-primary rounded-pill">12</span>
+                </a>
+            </div>
+            
+            <!-- Orders menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-cart-fill"></i>
+                    <span>Orders</span>
+                </a>
+            </div>
+            
+            <!-- Products menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-box-fill"></i>
+                    <span>Products</span>
+                </a>
+            </div>
+            
+            <!-- Categories menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-tags-fill"></i>
+                    <span>Categories</span>
+                </a>
+            </div>
+
+            <!-- System section divider -->
+            <div class="sidebar-divider">
+                <span>SYSTEM</span>
+            </div>
+            
+            <!-- Settings menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-gear-fill"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+            
+            <!-- Security menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-shield-fill"></i>
+                    <span>Security</span>
+                </a>
+            </div>
+            
+            <!-- Logs menu item -->
+            <div class="sidebar-item">
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-file-text-fill"></i>
+                    <span>Logs</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN CONTENT AREA ========== -->
+    <!-- This section contains all dashboard content -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- ========== HEADER / TOP NAVIGATION BAR ========== -->
+        <div class="dashboard-header d-flex align-items-center px-4">
+            <!-- Sidebar toggle button -->
+            <div class="toggle-sidebar me-3" id="toggleSidebar">
+                <i class="bi bi-list"></i>
+            </div>
+            
+            <!-- Search box - hidden on mobile -->
+            <div class="header-search d-none d-md-block">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control" placeholder="Search...">
+            </div>
+
+            <!-- Right side header items -->
+            <div class="ms-auto d-flex align-items-center">
+                <!-- Notifications dropdown -->
+                <div class="dropdown me-3">
+                    <button class="btn btn-link text-dark position-relative" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell-fill fs-5"></i>
+                        <!-- Notification badge -->
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            5
+                        </span>
+                    </button>
+                    <!-- Notification dropdown menu -->
+                    <div class="dropdown-menu dropdown-menu-end p-3" style="width: 300px;">
+                        <h6 class="dropdown-header">Notifications</h6>
+                        <!-- Individual notification items -->
+                        <div class="activity-item">
+                            <div class="activity-avatar">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <div class="activity-details">
+                                <div class="activity-title">New user registered</div>
+                                <div class="activity-time">2 minutes ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-avatar">
+                                <i class="bi bi-cart"></i>
+                            </div>
+                            <div class="activity-details">
+                                <div class="activity-title">New order received</div>
+                                <div class="activity-time">15 minutes ago</div>
+                            </div>
+                        </div>
+                        <!-- Divider and view all link -->
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item text-center">View all</a>
+                    </div>
+                </div>
+
+                <!-- User profile dropdown -->
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+                        <img src="https://via.placeholder.com/40x40" alt="Avatar" class="header-avatar me-2">
+                        <span class="d-none d-md-block">John Doe</span>
+                    </a>
+                    <!-- User dropdown menu -->
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a href="#" class="dropdown-item"><i class="bi bi-person me-2"></i>Profile</a>
+                        <a href="#" class="dropdown-item"><i class="bi bi-gear me-2"></i>Settings</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== DASHBOARD MAIN CONTENT ========== -->
+        <div class="p-4">
+            
+            <!-- Page Title and Action Buttons -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold">Dashboard Overview</h4>
+                <div>
+                    <button class="btn btn-outline-primary me-2">
+                        <i class="bi bi-download me-2"></i>Export
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>New Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- ========== STATISTICS CARDS SECTION ========== -->
+            <!-- Row of 4 stat cards showing key metrics -->
+            <div class="row g-4 mb-4">
+                <!-- Total Users Card -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="stat-value">12,345</div>
+                        <div class="stat-label">Total Users</div>
+                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                            <span class="stat-change"><i class="bi bi-arrow-up"></i> +12.5%</span>
+                            <span class="text-muted small">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- New Orders Card -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="bi bi-cart-fill"></i>
+                        </div>
+                        <div class="stat-value">567</div>
+                        <div class="stat-label">New Orders</div>
+                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                            <span class="stat-change"><i class="bi bi-arrow-up"></i> +5.2%</span>
+                            <span class="text-muted small">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Revenue Card -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                        <div class="stat-value">$45,678</div>
+                        <div class="stat-label">Revenue</div>
+                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                            <span class="stat-change"><i class="bi bi-arrow-up"></i> +18.3%</span>
+                            <span class="text-muted small">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Page Views Card -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="bi bi-eye-fill"></i>
+                        </div>
+                        <div class="stat-value">89,234</div>
+                        <div class="stat-label">Page Views</div>
+                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                            <span class="stat-change negative"><i class="bi bi-arrow-down"></i> -2.4%</span>
+                            <span class="text-muted small">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== CHARTS SECTION ========== -->
+            <!-- Row with 2 charts - FIXED HEIGHT IMPLEMENTATION -->
+            <div class="row g-4 mb-4">
+                <!-- Revenue Chart - Line Chart (8 columns wide) -->
+                <div class="col-lg-8">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5 class="chart-title">Revenue Overview</h5>
+                            <div class="chart-actions">
+                                <select class="form-select form-select-sm">
+                                    <option>Last 7 days</option>
+                                    <option>Last 30 days</option>
+                                    <option>Last 3 months</option>
+                                    <option>Last year</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- Chart container with FIXED HEIGHT of 300px -->
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Category Chart - Doughnut Chart (4 columns wide) -->
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5 class="chart-title">Sales by Category</h5>
+                            <div class="chart-actions">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </div>
+                        </div>
+                        <!-- Chart container with FIXED HEIGHT of 300px -->
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== ACTIVITY AND QUICK ACTIONS SECTION ========== -->
+            <div class="row g-4 mb-4">
+                <!-- Recent Activity Feed (4 columns) -->
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5 class="chart-title">Recent Activity</h5>
+                            <a href="#" class="text-decoration-none">View All</a>
+                        </div>
+                        <!-- Activity list -->
+                        <div class="activity-list">
+                            <!-- Activity item 1 -->
+                            <div class="activity-item">
+                                <div class="activity-avatar">
+                                    <i class="bi bi-person-plus"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <div class="activity-title">New user registered: Sarah Johnson</div>
+                                    <div class="activity-time">5 minutes ago</div>
+                                </div>
+                                <i class="bi bi-three-dots-vertical text-muted"></i>
+                            </div>
+                            
+                            <!-- Activity item 2 -->
+                            <div class="activity-item">
+                                <div class="activity-avatar">
+                                    <i class="bi bi-cart-check"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <div class="activity-title">Order #12345 completed</div>
+                                    <div class="activity-time">15 minutes ago</div>
+                                </div>
+                                <i class="bi bi-three-dots-vertical text-muted"></i>
+                            </div>
+                            
+                            <!-- Activity item 3 -->
+                            <div class="activity-item">
+                                <div class="activity-avatar">
+                                    <i class="bi bi-star"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <div class="activity-title">New review received (5 stars)</div>
+                                    <div class="activity-time">32 minutes ago</div>
+                                </div>
+                                <i class="bi bi-three-dots-vertical text-muted"></i>
+                            </div>
+                            
+                            <!-- Activity item 4 -->
+                            <div class="activity-item">
+                                <div class="activity-avatar">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <div class="activity-title">System update completed</div>
+                                    <div class="activity-time">1 hour ago</div>
+                                </div>
+                                <i class="bi bi-three-dots-vertical text-muted"></i>
+                            </div>
+                            
+                            <!-- Activity item 5 -->
+                            <div class="activity-item">
+                                <div class="activity-avatar">
+                                    <i class="bi bi-envelope"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <div class="activity-title">New support ticket #5678</div>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                                <i class="bi bi-three-dots-vertical text-muted"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions Grid (8 columns) -->
+                <div class="col-lg-8">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5 class="chart-title">Quick Actions</h5>
+                        </div>
+                        <!-- Grid of 8 quick action cards -->
+                        <div class="row g-3">
+                            <!-- Add User action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-person-plus"></i>
+                                    <span>Add User</span>
+                                </a>
+                            </div>
+                            
+                            <!-- New Order action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-cart-plus"></i>
+                                    <span>New Order</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Add Product action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-box"></i>
+                                    <span>Add Product</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Generate Report action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-graph-up"></i>
+                                    <span>Generate Report</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Send Email action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-envelope"></i>
+                                    <span>Send Email</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Security Check action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-shield"></i>
+                                    <span>Security Check</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Backup action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-cloud-upload"></i>
+                                    <span>Backup</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Settings action -->
+                            <div class="col-6 col-md-3">
+                                <a href="#" class="quick-action-card">
+                                    <i class="bi bi-gear"></i>
+                                    <span>Settings</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== DATA TABLE SECTION ========== -->
+            <!-- Recent orders table with DataTables functionality -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h5 class="table-title">Recent Orders</h5>
+                    <div class="table-actions">
+                        <button class="btn btn-outline-primary btn-sm me-2">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                        <button class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-circle"></i> New Order
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Responsive table wrapper -->
+                <div class="table-responsive">
+                    <table id="ordersTable" class="table table-hover">
+                        <!-- Table header -->
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <!-- Table body with sample data -->
+                        <tbody>
+                            <!-- Order 1 - Completed -->
+                            <tr>
+                                <td>#12345</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://via.placeholder.com/30x30" class="rounded-circle me-2" alt="">
+                                        John Smith
+                                    </div>
+                                </td>
+                                <td>iPhone 15 Pro</td>
+                                <td>$1,299</td>
+                                <td><span class="status-badge success">Completed</span></td>
+                                <td>2024-03-15</td>
+                                <td>
+                                    <a href="#" class="action-btn edit"><i class="bi bi-pencil"></i></a>
+                                    <a href="#" class="action-btn delete"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                            
+                            <!-- Order 2 - Pending -->
+                            <tr>
+                                <td>#12346</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://via.placeholder.com/30x30" class="rounded-circle me-2" alt="">
+                                        Sarah Wilson
+                                    </div>
+                                </td>
+                                <td>MacBook Pro</td>
+                                <td>$2,499</td>
+                                <td><span class="status-badge warning">Pending</span></td>
+                                <td>2024-03-14</td>
+                                <td>
+                                    <a href="#" class="action-btn edit"><i class="bi bi-pencil"></i></a>
+                                    <a href="#" class="action-btn delete"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                            
+                            <!-- Order 3 - Processing -->
+                            <tr>
+                                <td>#12347</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://via.placeholder.com/30x30" class="rounded-circle me-2" alt="">
+                                        Mike Johnson
+                                    </div>
+                                </td>
+                                <td>iPad Air</td>
+                                <td>$599</td>
+                                <td><span class="status-badge info">Processing</span></td>
+                                <td>2024-03-14</td>
+                                <td>
+                                    <a href="#" class="action-btn edit"><i class="bi bi-pencil"></i></a>
+                                    <a href="#" class="action-btn delete"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                            
+                            <!-- Order 4 - Cancelled -->
+                            <tr>
+                                <td>#12348</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://via.placeholder.com/30x30" class="rounded-circle me-2" alt="">
+                                        Emily Brown
+                                    </div>
+                                </td>
+                                <td>AirPods Max</td>
+                                <td>$549</td>
+                                <td><span class="status-badge danger">Cancelled</span></td>
+                                <td>2024-03-13</td>
+                                <td>
+                                    <a href="#" class="action-btn edit"><i class="bi bi-pencil"></i></a>
+                                    <a href="#" class="action-btn delete"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                            
+                            <!-- Order 5 - Completed -->
+                            <tr>
+                                <td>#12349</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://via.placeholder.com/30x30" class="rounded-circle me-2" alt="">
+                                        David Lee
+                                    </div>
+                                </td>
+                                <td>Apple Watch</td>
+                                <td>$399</td>
+                                <td><span class="status-badge success">Completed</span></td>
+                                <td>2024-03-13</td>
+                                <td>
+                                    <a href="#" class="action-btn edit"><i class="bi bi-pencil"></i></a>
+                                    <a href="#" class="action-btn delete"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== JAVASCRIPT FILES ========== -->
+    <!-- Bootstrap JS bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- jQuery for DataTables -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    
+    <!-- ========== CUSTOM JAVASCRIPT ========== -->
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // ========== SIDEBAR TOGGLE FUNCTIONALITY ==========
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const toggleBtn = document.getElementById('toggleSidebar');
+
+            // Toggle sidebar on button click
+            toggleBtn.addEventListener('click', function() {
+                // Check if we're on mobile device
+                if (window.innerWidth <= 768) {
+                    // Mobile: toggle mobile-show class
+                    sidebar.classList.toggle('mobile-show');
+                } else {
+                    // Desktop: toggle collapsed state
+                    sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('expanded');
+                }
+            });
+
+            // ========== CHARTS INITIALIZATION ==========
+            // FIXED HEIGHT IMPLEMENTATION - Charts now have fixed 300px height
+            
+            // Revenue Chart - Line Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revenueCtx, {
+                type: 'line',  // Chart type: line chart
+                data: {
+                    // X-axis labels (days of week)
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Revenue ($)',  // Dataset label
+                        data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],  // Revenue data
+                        borderColor: '#0d6efd',  // Line color
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',  // Fill color under line
+                        tension: 0.4,  // Curve tension (0.4 = smooth curves)
+                        fill: true  // Fill area under line
+                    }]
+                },
+                options: {
+                    responsive: true,  // Make chart responsive
+                    maintainAspectRatio: false,  // IMPORTANT: Allow chart to fill container height
+                    plugins: {
+                        legend: {
+                            display: false  // Hide legend
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '$' + context.parsed.y.toLocaleString();  // Format tooltip with $
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,  // Start Y-axis at 0
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;  // Format Y-axis labels with $
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Category Chart - Doughnut Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'doughnut',  // Chart type: doughnut (like pie chart with hole)
+                data: {
+                    // Categories labels
+                    labels: ['Electronics', 'Clothing', 'Books', 'Home', 'Sports'],
+                    datasets: [{
+                        data: [35, 25, 20, 12, 8],  // Percentage data
+                        backgroundColor: [  // Colors for each segment
+                            '#0d6efd',  // Electronics - Blue
+                            '#198754',  // Clothing - Green
+                            '#ffc107',  // Books - Yellow
+                            '#dc3545',  // Home - Red
+                            '#6c757d'   // Sports - Gray
+                        ],
+                        borderWidth: 0  // Remove borders between segments
+                    }]
+                },
+                options: {
+                    responsive: true,  // Make chart responsive
+                    maintainAspectRatio: false,  // IMPORTANT: Allow chart to fill container height
+                    plugins: {
+                        legend: {
+                            position: 'bottom',  // Show legend at bottom
+                            labels: {
+                                boxWidth: 12,  // Smaller legend boxes
+                                padding: 15  // Padding between legend items
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';  // Show percentage in tooltip
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'  // Size of the hole in middle (60% of chart)
+                }
+            });
+
+            // ========== DATATABLE INITIALIZATION ==========
+            $('#ordersTable').DataTable({
+                pageLength: 5,  // Show 5 rows per page
+                lengthMenu: [5, 10, 25, 50],  // Options for rows per page
+                responsive: true,  // Make table responsive
+                language: {
+                    search: "_INPUT_",  // Custom search input
+                    searchPlaceholder: "Search orders..."  // Placeholder text
+                },
+                columnDefs: [
+                    { orderable: false, targets: 6 }  // Disable sorting on actions column
+                ]
+            });
+
+            // ========== MOBILE SIDEBAR HANDLING ==========
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function(event) {
+                // Only on mobile and when sidebar is visible
+                if (window.innerWidth <= 768) {
+                    // Check if click is outside sidebar and not on toggle button
+                    if (!sidebar.contains(event.target) && !toggleBtn.contains(event.target) && sidebar.classList.contains('mobile-show')) {
+                        sidebar.classList.remove('mobile-show');  // Hide sidebar
+                    }
+                }
+            });
+
+            // ========== WINDOW RESIZE HANDLER ==========
+            window.addEventListener('resize', function() {
+                // Reset sidebar state on window resize
+                if (window.innerWidth > 768) {
+                    // Desktop view: remove mobile class
+                    sidebar.classList.remove('mobile-show');
+                } else {
+                    // Mobile view: reset collapsed states
+                    sidebar.classList.remove('collapsed');
+                    mainContent.classList.remove('expanded');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
